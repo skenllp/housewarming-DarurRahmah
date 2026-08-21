@@ -1,37 +1,50 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   /* ==========================================
-     AUDIO — commented out
-  ==========================================
+     AUDIO — background music + floating FAB
+  ========================================== */
   const bgAudio = document.getElementById('bg-audio');
-  const audioToggle = document.getElementById('audio-toggle');
-  const audioIcon = document.getElementById('audio-icon');
+  const audioFab = document.getElementById('audio-fab');
+  const audioFabIcon = document.getElementById('audio-fab-icon');
 
-  const ICON_MUTED = `<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM12 4L9.91 6.09 12 8.18V4zm-8.09-.09L2.81 5.09 6.82 9H4v6h4l5 5v-6.83l4.88 4.88c-.62.47-1.31.85-2.08 1.09v2.01c1.3-.3 2.49-.93 3.47-1.76l2.62 2.62 1.41-1.41L4.82 2.81 3.91 3.91zM12 15.17L9.83 13H8v-2h1.83l.26-.26 1.91 1.91v2.52z"/>`;
   const ICON_PLAYING = `<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>`;
+  const ICON_MUTED   = `<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM12 4L9.91 6.09 12 8.18V4zm-8.09-.09L2.81 5.09 6.82 9H4v6h4l5 5v-6.83l4.88 4.88c-.62.47-1.31.85-2.08 1.09v2.01c1.3-.3 2.49-.93 3.47-1.76l2.62 2.62 1.41-1.41L4.82 2.81 3.91 3.91zM12 15.17L9.83 13H8v-2h1.83l.26-.26 1.91 1.91v2.52z"/>`;
 
-  function setAudioIcon(playing) {
-    if (!audioIcon) return;
-    audioIcon.innerHTML = playing ? ICON_PLAYING : ICON_MUTED;
-    if (audioToggle) {
-      audioToggle.setAttribute('aria-label', playing ? 'Pause background music' : 'Play background music');
-      audioToggle.setAttribute('title', playing ? 'Pause background music' : 'Play background music');
+  function setFabState(playing) {
+    if (!audioFabIcon) return;
+    audioFabIcon.innerHTML = playing ? ICON_PLAYING : ICON_MUTED;
+    if (audioFab) {
+      audioFab.setAttribute('aria-label', playing ? 'Mute music' : 'Unmute music');
+      audioFab.setAttribute('title',      playing ? 'Mute music' : 'Unmute music');
+      audioFab.classList.toggle('is-muted', !playing);
     }
   }
 
-  if (audioToggle && bgAudio) {
-    audioToggle.addEventListener('click', () => {
+  function startMusic() {
+    if (!bgAudio) return;
+    bgAudio.volume = 0.55;
+    bgAudio.play()
+      .then(() => {
+        if (audioFab) audioFab.hidden = false;
+        setFabState(true);
+      })
+      .catch(() => {
+        // Autoplay blocked — still show the button so user can tap to start
+        if (audioFab) audioFab.hidden = false;
+        setFabState(false);
+      });
+  }
+
+  if (audioFab && bgAudio) {
+    audioFab.addEventListener('click', () => {
       if (bgAudio.paused) {
-        bgAudio.play().then(() => setAudioIcon(true)).catch(() => {});
+        bgAudio.play().then(() => setFabState(true)).catch(() => {});
       } else {
         bgAudio.pause();
-        setAudioIcon(false);
+        setFabState(false);
       }
     });
-    bgAudio.addEventListener('pause', () => setAudioIcon(false));
-    bgAudio.addEventListener('play', () => setAudioIcon(true));
   }
-  ==========================================*/
 
   /* ==========================================
      0. INTRO SEQUENCE — loader -> opening doors (wait for tap) -> hero
@@ -66,12 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
     opening.removeEventListener('click', openDoors);
     opening.removeEventListener('keydown', onOpeningKey);
 
-    // Music disabled
-    // if (bgAudio) {
-    //   bgAudio.play()
-    //     .then(() => setAudioIcon(true))
-    //     .catch(() => { /* autoplay blocked */ });
-    // }
+    // Start background music on door open
+    startMusic();
 
     window.setTimeout(finishIntro, prefersReducedMotion ? 0 : 1150);
   }

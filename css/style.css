@@ -541,8 +541,23 @@ input, textarea { font-family: inherit; }
   max-width: 860px;
   margin: 0 auto;
 }
-.map-frame { border-radius: 20px; overflow: hidden; aspect-ratio: 16/8; }
-.map-frame iframe { width: 100%; height: 100%; border: 0; filter: saturate(0.85) contrast(1.02); }
+.map-frame { border-radius: 20px; overflow: hidden; aspect-ratio: 3/2; }
+.map-frame iframe { width: 100%; height: 100%; border: 0; }
+.map-frame a { display: block; width: 100%; height: 100%; }
+.map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  background: #f0ece4;
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+.map-frame a:hover .map-img,
+.map-frame a:focus-visible .map-img {
+  filter: brightness(1.04);
+  transform: scale(1.015);
+}
 .map-action { text-align: center; padding: 26px 0 10px; }
 
 /* =====================================================
@@ -630,6 +645,97 @@ input, textarea { font-family: inherit; }
 .footer-bottom { font-size: 0.78rem; letter-spacing: 0.04em; color: rgba(251,246,236,0.55); margin: 0; }
 
 /* =====================================================
+   Dua section
+===================================================== */
+.dua-section { background: var(--sand); }
+.dua-section::before { background-image: var(--lattice); }
+
+.dua-card {
+  text-align: center;
+  padding: 48px 40px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dua-arabic {
+  font-family: var(--font-arabic);
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  line-height: 2;
+  color: var(--emerald);
+  direction: rtl;
+  margin: 0 0 24px;
+}
+
+.dua-divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 24px;
+}
+
+.dua-translation {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  color: var(--ink-soft);
+  line-height: 1.75;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* =====================================================
+   Floating audio FAB (fixed, bottom-right, always on top)
+===================================================== */
+.audio-fab {
+  position: fixed;
+  bottom: 28px;
+  right: 24px;
+  z-index: 9999;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(184, 146, 61, 0.55);
+  background: rgba(30, 58, 50, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--gold-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.28), 0 0 0 0 rgba(184,146,61,0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.35s ease;
+  animation: fab-pulse 2.8s ease-in-out infinite;
+}
+.audio-fab[hidden] { display: none; }
+
+.audio-fab:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 28px rgba(0,0,0,0.35), 0 0 0 6px rgba(184,146,61,0.15);
+  animation: none;
+}
+
+.audio-fab:active { transform: scale(0.95); }
+
+.audio-fab svg { fill: currentColor; display: block; }
+
+/* Muted state — dimmed gold ring, slightly faded */
+.audio-fab.is-muted {
+  color: var(--ink-soft);
+  border-color: rgba(107, 101, 88, 0.4);
+  background: rgba(30, 58, 50, 0.65);
+  animation: none;
+}
+
+@keyframes fab-pulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.28), 0 0 0 0 rgba(184,146,61,0.4); }
+  50%       { box-shadow: 0 4px 20px rgba(0,0,0,0.28), 0 0 0 8px rgba(184,146,61,0); }
+}
+
+/* =====================================================
    Scroll reveal
 ===================================================== */
 [data-reveal] { opacity: 0; will-change: transform, opacity; transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
@@ -671,8 +777,8 @@ input, textarea { font-family: inherit; }
   .nav-links.is-open { transform: translateX(0); }
   .nav-link { font-size: 1.05rem; }
 
-  /* Map stays usable on tablet */
-  .map-frame { aspect-ratio: 4/3; }
+  /* Map stays correct ratio on tablet */
+  .map-frame { aspect-ratio: 3/2; }
 }
 
 @media (max-width: 640px) {
@@ -710,7 +816,7 @@ input, textarea { font-family: inherit; }
   .home-tour-copy { padding: 0 6vw 10vw; }
 
   /* Map */
-  .map-frame { aspect-ratio: 1/1; }
+  .map-frame { aspect-ratio: 3/2; }
   .map-card { padding: 10px; }
 
   /* RSVP */
